@@ -1,0 +1,44 @@
+# ── version control ──────────────────────────────────────────────────────────
+.git
+.gitignore
+
+# ── local dev artefacts ───────────────────────────────────────────────────────
+node_modules
+**/node_modules
+.pnpm-store
+
+# ── build outputs (rebuilt inside Docker) ────────────────────────────────────
+**/dist
+**/build
+
+# ── test / coverage ──────────────────────────────────────────────────────────
+**/coverage
+**/.nyc_output
+**/*.test.ts
+**/*.spec.ts
+**/*.integration.test.ts
+
+# ── agent / plan workspaces ──────────────────────────────────────────────────
+.devkit
+.claire
+.claude
+
+# ── editor / OS ──────────────────────────────────────────────────────────────
+.vscode
+.idea
+*.DS_Store
+
+# ── env files (never bake secrets into the image) ────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── docker files themselves (not needed in build context) ────────────────────
+**/Dockerfile*
+compose*.yml
+docker-compose*.yml
+
+# ── misc ─────────────────────────────────────────────────────────────────────
+*.log
+*.md
+!apps/api/src/db/migrate.ts

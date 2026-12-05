@@ -1,0 +1,2 @@
+123456789|Budi Santoso|5000000|Salary 2025-04
+987654321|Budi Santoso Wirawan Prasetyo Wahyu|8000000|Salary 2025-04

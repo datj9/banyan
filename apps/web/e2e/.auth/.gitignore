@@ -1,0 +1,2 @@
+# Per-role storageState files contain session cookies — never commit.
+*.json

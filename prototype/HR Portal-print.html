@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>HR Portal — Print</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: #0B1A33;
+    background: #EEF1F5;
+  }
+  button { font-family: inherit; }
+  .phone-scroll::-webkit-scrollbar { width: 0; height: 0; }
+  .phone-scroll { scrollbar-width: none; }
+
+  .print-page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 28px 32px;
+    background: #fff;
+    break-after: page;
+    page-break-after: always;
+  }
+  .print-page:last-child { break-after: auto; page-break-after: auto; }
+
+  .page-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    border-bottom: 2px solid #0B1A33; padding-bottom: 10px; margin-bottom: 24px;
+  }
+  .page-header h1 {
+    font-size: 22px; font-weight: 700; margin: 0; letter-spacing: -0.3px;
+  }
+  .page-header .meta {
+    font-size: 11px; color: #667085; letter-spacing: 0.4px; text-transform: uppercase; font-weight: 600;
+  }
+  .phone-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .phone-cell {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    break-inside: avoid;
+  }
+  .phone-label {
+    font-size: 12px; font-weight: 600; color: #334055; letter-spacing: 0.2px;
+  }
+  .phone-sub {
+    font-size: 10px; color: #98A2B3;
+  }
+  .phone-wrap {
+    transform-origin: top center;
+  }
+
+  @page {
+    size: A3 landscape;
+    margin: 0.5cm;
+  }
+  @media print {
+    body { background: #fff; }
+    .print-page { padding: 20px 24px; min-height: auto; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="i18n.jsx"></script>
+<script type="text/babel" src="data.jsx"></script>
+<script type="text/babel" src="icons.jsx"></script>
+<script type="text/babel" src="ui.jsx"></script>
+<script type="text/babel" src="employee.jsx"></script>
+<script type="text/babel" src="manager.jsx"></script>
+<script type="text/babel" src="admin.jsx"></script>
+
+<script type="text/babel">
+// Simple non-interactive phone frame for print
+function PhoneFrame({ children, scale = 0.6 }) {
+  return (
+    <div className="phone-wrap" style={{
+      transform: `scale(${scale})`,
+      width: 402 * scale, height: 874 * scale,
+    }}>
+      <div style={{
+        width: 402, height: 874, borderRadius: 48, overflow: 'hidden',
+        position: 'relative', background: '#F4F6F9',
+        boxShadow: '0 12px 28px rgba(0,0,0,0.14), 0 0 0 1px rgba(0,0,0,0.1)',
+        fontFamily: "'Inter', -apple-system, system-ui",
+      }}>
+        <div style={{ position: 'absolute', top: 11, left: '50%', transform: 'translateX(-50%)',
+          width: 126, height: 37, borderRadius: 24, background: '#000', zIndex: 50 }} />
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40, pointerEvents: 'none' }}>
+          <IOSStatusBar dark={false} />
+        </div>
+        <div style={{
+          position: 'absolute', top: 47, left: 0, right: 0, bottom: 0,
+          overflow: 'hidden', background: '#F4F6F9',
+        }}>
+          {children}
+        </div>
+        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 60,
+          height: 34, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
+          paddingBottom: 8, pointerEvents: 'none' }}>
+          <div style={{ width: 139, height: 5, borderRadius: 100, background: 'rgba(0,0,0,0.25)' }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Page({ title, sub, screens }) {
+  return (
+    <div className="print-page">
+      <div className="page-header">
+        <div>
+          <h1>{title}</h1>
+          <div style={{ fontSize: 13, color: '#667085', marginTop: 4 }}>{sub}</div>
+        </div>
+        <div className="meta">Banyan · Mobile prototype</div>
+      </div>
+      <div className="phone-grid">
+        {screens.map((s, i) => (
+          <div key={i} className="phone-cell">
+            <PhoneFrame>
+              {s.content}
+            </PhoneFrame>
+            <div className="phone-label">{s.label}</div>
+            {s.sub && <div className="phone-sub">{s.sub}</div>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PrintApp() {
+  const t = window.useT('en');
+  const noop = () => {};
+
+  // EMPLOYEE pages
+  const employeeScreens = [
+    { label: 'Home', sub: 'Greeting, balances, quick actions',
+      content: <EmployeeHome t={t} lang="en" onNav={noop} viewMode="card" /> },
+    { label: 'Reimbursement list', sub: 'Filter by status',
+      content: <ReimbList t={t} onNav={noop} viewMode="card" /> },
+    { label: 'Leave balance', sub: '5 leave types, quotas',
+      content: <LeaveHome t={t} onNav={noop} /> },
+  ];
+  const employeeScreens2 = [
+    { label: 'New claim — category', sub: 'Step 1 of 3',
+      content: <ReimbNew t={t} onNav={noop} /> },
+    { label: 'Payslip', sub: 'March 2026 · net IDR 18.45M',
+      content: <PayslipView t={t} onNav={noop} /> },
+    { label: 'Business travel', sub: 'Per-diem calculator',
+      content: <TravelNew t={t} onNav={noop} /> },
+  ];
+
+  // MANAGER pages
+  const managerScreens = [
+    { label: 'Home', sub: 'Awaiting approval overview',
+      content: <ManagerHome t={t} onNav={noop} /> },
+    { label: 'Approval inbox', sub: 'Filtered by type',
+      content: <ApprovalInbox t={t} onNav={noop} viewMode="card" /> },
+    { label: 'Team', sub: 'Working / leave / travel status',
+      content: <TeamPage t={t} onNav={noop} /> },
+  ];
+
+  // ADMIN pages
+  const adminScreens = [
+    { label: 'Overview', sub: 'Headcount, payroll run, pending',
+      content: <AdminHome t={t} onNav={noop} /> },
+    { label: 'Pending claims', sub: 'Reimbursements queue',
+      content: <AdminClaims t={t} onNav={noop} viewMode="card" /> },
+    { label: 'Approval inbox', sub: 'All types',
+      content: <ApprovalInbox t={t} onNav={noop} viewMode="table" /> },
+  ];
+
+  return (
+    <div>
+      <Page title="Employee" sub="Self-service: claim reimbursements, request leave, view payslip, submit travel" screens={employeeScreens} />
+      <Page title="Employee · flows" sub="Reimbursement flow, payslip detail, business travel calculator" screens={employeeScreens2} />
+      <Page title="Manager" sub="Approve team requests, see team status at a glance" screens={managerScreens} />
+      <Page title="HR Admin" sub="Oversee the full portal: payroll runs, claim queues, approvals" screens={adminScreens} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<PrintApp />);
+
+// Auto-print after fonts + JSX ready
+(async () => {
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  } catch(e) {}
+  setTimeout(() => {
+    try { window.print(); } catch(e) {}
+  }, 1500);
+})();
+</script>
+</body>
+</html>

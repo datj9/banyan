@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1280, initial-scale=1" />
+<title>Banyan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: #0B1A33;
+    background: #EEF1F5;
+  }
+  button { font-family: inherit; }
+  /* hide scrollbars inside the phone frame */
+  .phone-scroll::-webkit-scrollbar { width: 0; height: 0; }
+  .phone-scroll { scrollbar-width: none; }
+  input[type="date"] { font-family: inherit; }
+  select { font-family: inherit; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="i18n.jsx"></script>
+<script type="text/babel" src="data.jsx"></script>
+<script type="text/babel" src="icons.jsx"></script>
+<script type="text/babel" src="ui.jsx"></script>
+<script type="text/babel" src="employee.jsx"></script>
+<script type="text/babel" src="manager.jsx"></script>
+<script type="text/babel" src="admin.jsx"></script>
+
+<script type="text/babel">
+
+const DEFAULTS = /*EDITMODE-BEGIN*/{
+  "defaultRole": "employee",
+  "defaultLang": "en",
+  "defaultViewMode": "card"
+}/*EDITMODE-END*/;
+
+// ---- Role-specific tab bars ----
+const EMPLOYEE_TABS = [
+  { id: 'home', label: 'home', icon: IconHome },
+  { id: 'reimb', label: 'reimbursement', icon: IconReceipt },
+  { id: 'leave', label: 'leave', icon: IconCalendar },
+  { id: 'payslip', label: 'payslip', icon: IconWallet },
+  { id: 'profile', label: 'more', icon: IconUser },
+];
+
+const MANAGER_TABS = [
+  { id: 'home', label: 'home', icon: IconHome },
+  { id: 'approvals', label: 'approvals', icon: IconInbox },
+  { id: 'team', label: 'team', icon: IconTeam },
+  { id: 'profile', label: 'more', icon: IconUser },
+];
+
+const ADMIN_TABS = [
+  { id: 'home', label: 'overview', icon: IconHome },
+  { id: 'admin-claims', label: 'reimbursement', icon: IconReceipt },
+  { id: 'approvals', label: 'approvals', icon: IconInbox },
+  { id: 'profile', label: 'more', icon: IconUser },
+];
+
+// ---- Phone screen router ----
+function PhoneApp({ role, lang, viewMode, onChangeRole, onChangeLang, onChangeView }) {
+  const t = window.useT(lang);
+
+  // screen state: can be a tab id or a sub-screen like 'reimb-new', 'reimb-detail'
+  const [screen, setScreen] = React.useState('home');
+  const [screenData, setScreenData] = React.useState(null);
+
+  // reset to home when role changes
+  React.useEffect(() => { setScreen('home'); setScreenData(null); }, [role]);
+
+  const nav = (target, data) => {
+    setScreen(target);
+    setScreenData(data || null);
+  };
+
+  const tabs = role === 'manager' ? MANAGER_TABS : role === 'admin' ? ADMIN_TABS : EMPLOYEE_TABS;
+
+  // which tab is "active" — sub-screens still belong to a tab
+  const activeTab = (() => {
+    if (screen === 'home') return 'home';
+    if (screen.startsWith('reimb')) return role === 'admin' ? 'admin-claims' : 'reimb';
+    if (screen.startsWith('leave')) return 'leave';
+    if (screen === 'payslip') return 'payslip';
+    if (screen.startsWith('approval')) return 'approvals';
+    if (screen === 'team') return 'team';
+    if (screen === 'admin-claims') return 'admin-claims';
+    if (screen === 'profile') return 'profile';
+    return 'home';
+  })();
+
+  const onTab = (tabId) => {
+    if (tabId === 'home') nav('home');
+    else if (tabId === 'reimb') nav('reimb');
+    else if (tabId === 'leave') nav('leave');
+    else if (tabId === 'payslip') nav('payslip');
+    else if (tabId === 'approvals') nav('approvals');
+    else if (tabId === 'team') nav('team');
+    else if (tabId === 'admin-claims') nav('admin-claims');
+    else if (tabId === 'profile') nav('profile');
+  };
+
+  // ---- render ----
+  let content = null;
+
+  if (screen === 'travel-new') content = <TravelNew t={t} onNav={nav} />;
+  else if (screen === 'leave-new') content = <LeaveNew t={t} onNav={nav} />;
+  else if (screen === 'reimb-new') content = <ReimbNew t={t} onNav={nav} />;
+  else if (screen === 'reimb-detail') content = <ReimbDetail claim={screenData} t={t} onNav={nav} />;
+  else if (screen === 'approval-detail') content = <ApprovalDetail item={screenData} t={t} onNav={nav} />;
+  else if (screen === 'profile') content = <ProfilePage t={t} onNav={nav} role={role}
+    lang={lang} onChangeLang={onChangeLang} viewMode={viewMode} onChangeView={onChangeView} />;
+  else {
+    if (role === 'employee') {
+      if (screen === 'home') content = <EmployeeHome t={t} lang={lang} onNav={nav} viewMode={viewMode} />;
+      else if (screen === 'reimb') content = <ReimbList t={t} onNav={nav} viewMode={viewMode} />;
+      else if (screen === 'leave') content = <LeaveHome t={t} onNav={nav} />;
+      else if (screen === 'payslip') content = <PayslipView t={t} onNav={nav} />;
+    } else if (role === 'manager') {
+      if (screen === 'home') content = <ManagerHome t={t} onNav={nav} />;
+      else if (screen === 'approvals') content = <ApprovalInbox t={t} onNav={nav} viewMode={viewMode} />;
+      else if (screen === 'team') content = <TeamPage t={t} onNav={nav} />;
+    } else if (role === 'admin') {
+      if (screen === 'home') content = <AdminHome t={t} onNav={nav} />;
+      else if (screen === 'admin-claims') content = <AdminClaims t={t} onNav={nav} viewMode={viewMode} />;
+      else if (screen === 'approvals') content = <ApprovalInbox t={t} onNav={nav} viewMode={viewMode} />;
+    }
+  }
+
+  // Hide tab bar during modal flows
+  const hideTab = ['reimb-new', 'leave-new', 'travel-new', 'reimb-detail', 'approval-detail'].includes(screen);
+
+  return (
+    <div style={{
+      width: 402, height: 874, borderRadius: 48, overflow: 'hidden',
+      position: 'relative', background: '#F4F6F9',
+      boxShadow: '0 40px 80px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.12)',
+      fontFamily: "'Inter', -apple-system, system-ui",
+    }}>
+      {/* dynamic island */}
+      <div style={{
+        position: 'absolute', top: 11, left: '50%', transform: 'translateX(-50%)',
+        width: 126, height: 37, borderRadius: 24, background: '#000', zIndex: 50,
+      }} />
+      {/* status bar */}
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40, pointerEvents: 'none' }}>
+        <IOSStatusBar dark={false} />
+      </div>
+      {/* content area */}
+      <div className="phone-scroll" style={{
+        position: 'absolute', top: 47, left: 0, right: 0, bottom: 0,
+        overflow: 'auto', background: '#F4F6F9',
+      }}>
+        {content}
+      </div>
+      {/* tab bar */}
+      {!hideTab && <TabBar tabs={tabs} active={activeTab} onChange={onTab} t={t} />}
+      {/* home indicator */}
+      <div style={{
+        position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 60,
+        height: 34, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
+        paddingBottom: 8, pointerEvents: 'none',
+      }}>
+        <div style={{
+          width: 139, height: 5, borderRadius: 100,
+          background: 'rgba(0,0,0,0.25)',
+        }} />
+      </div>
+    </div>
+  );
+}
+
+// ---- Profile / More page (settings) ----
+function ProfilePage({ t, onNav, role, lang, onChangeLang, viewMode, onChangeView }) {
+  const name = role === 'employee' ? ME.name : role === 'manager' ? 'Sam Rivera' : 'Alex Morgan';
+  const initials = role === 'employee' ? ME.avatar : role === 'manager' ? 'BM' : 'ZI';
+  const subtitle = role === 'employee' ? ME.role : role === 'manager' ? 'HR Manager' : 'C&B and L&D Specialist';
+
+  return (
+    <div style={{ background: COLORS.bg, minHeight: '100%', paddingBottom: 100 }}>
+      <TopBar title={t('more')} />
+      <div style={{ padding: '18px 16px', background: '#fff', borderBottom: `1px solid ${COLORS.lineSoft}` }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <Avatar initials={initials} size={56} />
+          <div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: COLORS.ink }}>{name}</div>
+            <div style={{ fontSize: 13, color: COLORS.ink3 }}>{subtitle}</div>
+            <div style={{ fontSize: 12, color: COLORS.ink4, marginTop: 2, fontFamily: 'ui-monospace, Menlo, monospace' }}>{ME.employeeId}</div>
+          </div>
+        </div>
+      </div>
+
+      <SectionTitle>{t('settings')}</SectionTitle>
+      <div style={{ margin: '0 14px', background: '#fff', border: `1px solid ${COLORS.line}`, borderRadius: 14, overflow: 'hidden' }}>
+        <SettingRow label={t('language')} value={{ en: 'English', id: 'Bahasa Indonesia', vi: 'Tiếng Việt' }[lang]}>
+          <select value={lang} onChange={(e) => onChangeLang(e.target.value)} style={{
+            border: 0, outline: 0, background: 'transparent', fontSize: 14, color: COLORS.ink2, fontWeight: 500,
+            textAlign: 'right', appearance: 'none', cursor: 'pointer',
+          }}>
+            <option value="en">English</option>
+            <option value="id">Bahasa Indonesia</option>
+            <option value="vi">Tiếng Việt</option>
+          </select>
+        </SettingRow>
+        <SettingRow label={t('viewAs')} value={viewMode === 'card' ? t('cardView') : t('tableView')} last>
+          <select value={viewMode} onChange={(e) => onChangeView(e.target.value)} style={{
+            border: 0, outline: 0, background: 'transparent', fontSize: 14, color: COLORS.ink2, fontWeight: 500,
+            textAlign: 'right', appearance: 'none', cursor: 'pointer',
+          }}>
+            <option value="card">{t('cardView')}</option>
+            <option value="table">{t('tableView')}</option>
+          </select>
+        </SettingRow>
+      </div>
+
+      <SectionTitle>Account</SectionTitle>
+      <div style={{ margin: '0 14px', background: '#fff', border: `1px solid ${COLORS.line}`, borderRadius: 14, overflow: 'hidden' }}>
+        <InfoRow label="Email" value={ME.email} />
+        <InfoRow label="Manager" value={ME.manager} />
+        <InfoRow label="Cost center" value={ME.costCenter} />
+        <InfoRow label="Department" value={ME.dept} last />
+      </div>
+    </div>
+  );
+}
+
+function SettingRow({ label, value, children, last }) {
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center',
+      padding: '14px 16px', borderBottom: last ? 'none' : `1px solid ${COLORS.lineSoft}`,
+    }}>
+      <div style={{ flex: 1, fontSize: 14, color: COLORS.ink }}>{label}</div>
+      {children || <div style={{ fontSize: 14, color: COLORS.ink3 }}>{value}</div>}
+    </div>
+  );
+}
+
+function InfoRow({ label, value, last }) {
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', padding: '12px 16px',
+      borderBottom: last ? 'none' : `1px solid ${COLORS.lineSoft}`,
+    }}>
+      <div style={{ flex: 1, fontSize: 13, color: COLORS.ink3 }}>{label}</div>
+      <div style={{ fontSize: 14, color: COLORS.ink, fontWeight: 500 }}>{value}</div>
+    </div>
+  );
+}
+
+// ---- Tweaks panel ----
+function TweaksPanel({ open, onClose, role, lang, viewMode, onRole, onLang, onView }) {
+  if (!open) return null;
+  const t = window.useT(lang);
+  return (
+    <div style={{
+      position: 'fixed', bottom: 24, right: 24, zIndex: 999,
+      width: 320, background: '#fff',
+      borderRadius: 16, border: `1px solid ${COLORS.line}`,
+      boxShadow: '0 20px 40px rgba(0,0,0,0.12), 0 4px 10px rgba(0,0,0,0.06)',
+      overflow: 'hidden', fontFamily: "'Inter', sans-serif",
+    }}>
+      <div style={{
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+        padding: '14px 16px', borderBottom: `1px solid ${COLORS.lineSoft}`,
+        background: COLORS.surfaceMuted,
+      }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: COLORS.ink, letterSpacing: 0.2, textTransform: 'uppercase' }}>Tweaks</div>
+        <button onClick={onClose} style={{ background: 'none', border: 0, cursor: 'pointer', padding: 4 }}>
+          <IconX size={18} color={COLORS.ink3} />
+        </button>
+      </div>
+      <div style={{ padding: 16 }}>
+        <TweakBlock label="View as (role)">
+          <SegControl value={role} onChange={onRole} options={[
+            { v: 'employee', l: t('roleEmployee') },
+            { v: 'manager', l: t('roleManager') },
+            { v: 'admin', l: t('roleAdmin') },
+          ]} />
+        </TweakBlock>
+        <TweakBlock label="Language">
+          <SegControl value={lang} onChange={onLang} options={[
+            { v: 'en', l: 'EN' }, { v: 'id', l: 'ID' }, { v: 'vi', l: 'VI' },
+          ]} />
+        </TweakBlock>
+        <TweakBlock label="List layout">
+          <SegControl value={viewMode} onChange={onView} options={[
+            { v: 'card', l: 'Card' }, { v: 'table', l: 'Table' },
+          ]} />
+        </TweakBlock>
+      </div>
+    </div>
+  );
+}
+
+function TweakBlock({ label, children }) {
+  return (
+    <div style={{ marginBottom: 14 }}>
+      <div style={{ fontSize: 11, fontWeight: 600, color: COLORS.ink3, textTransform: 'uppercase', letterSpacing: 0.3, marginBottom: 6 }}>{label}</div>
+      {children}
+    </div>
+  );
+}
+
+function SegControl({ value, onChange, options }) {
+  return (
+    <div style={{ display: 'flex', background: COLORS.surfaceMuted, padding: 3, borderRadius: 10, gap: 2 }}>
+      {options.map(o => (
+        <button key={o.v} onClick={() => onChange(o.v)} style={{
+          flex: 1, padding: '7px 10px', borderRadius: 8,
+          background: value === o.v ? '#fff' : 'transparent',
+          border: 0, cursor: 'pointer',
+          fontSize: 13, fontWeight: 600,
+          color: value === o.v ? COLORS.ink : COLORS.ink3,
+          boxShadow: value === o.v ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
+        }}>{o.l}</button>
+      ))}
+    </div>
+  );
+}
+
+// ---- Out-of-frame role switcher (always visible) ----
+function RoleSwitcher({ role, onRole, lang, onLang, viewMode, onView }) {
+  const t = window.useT(lang);
+  const roles = [
+    { v: 'employee', l: t('roleEmployee'), sub: ME.name },
+    { v: 'manager', l: t('roleManager'), sub: 'Sam Rivera' },
+    { v: 'admin', l: t('roleAdmin'), sub: 'Alex Morgan' },
+  ];
+  return (
+    <div style={{
+      width: 260, flexShrink: 0,
+      background: '#fff', border: `1px solid ${COLORS.line}`,
+      borderRadius: 16, padding: 16,
+      fontFamily: "'Inter', sans-serif",
+    }}>
+      <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.ink3, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 4 }}>HR Portal</div>
+      <div style={{ fontSize: 20, fontWeight: 700, color: COLORS.ink, letterSpacing: -0.4, marginBottom: 2 }}>Acme</div>
+      <div style={{ fontSize: 12, color: COLORS.ink3, marginBottom: 18 }}>Mobile prototype · 3 roles</div>
+
+      <div style={{ fontSize: 11, fontWeight: 600, color: COLORS.ink3, textTransform: 'uppercase', letterSpacing: 0.3, marginBottom: 8 }}>{t('viewAs')}</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 18 }}>
+        {roles.map(r => (
+          <button key={r.v} onClick={() => onRole(r.v)} style={{
+            background: role === r.v ? COLORS.primary : '#fff',
+            color: role === r.v ? '#fff' : COLORS.ink,
+            border: `1px solid ${role === r.v ? COLORS.primary : COLORS.line}`,
+            borderRadius: 10, padding: '10px 12px', cursor: 'pointer', textAlign: 'left',
+            display: 'flex', flexDirection: 'column', gap: 2,
+          }}>
+            <span style={{ fontSize: 13, fontWeight: 600 }}>{r.l}</span>
+            <span style={{ fontSize: 11, opacity: role === r.v ? 0.7 : 0.6 }}>{r.sub}</span>
+          </button>
+        ))}
+      </div>
+
+      <div style={{ fontSize: 11, fontWeight: 600, color: COLORS.ink3, textTransform: 'uppercase', letterSpacing: 0.3, marginBottom: 8 }}>{t('language')}</div>
+      <SegControl value={lang} onChange={onLang} options={[
+        { v: 'en', l: 'EN' }, { v: 'id', l: 'ID' }, { v: 'vi', l: 'VI' },
+      ]} />
+
+      <div style={{ height: 14 }} />
+      <div style={{ fontSize: 11, fontWeight: 600, color: COLORS.ink3, textTransform: 'uppercase', letterSpacing: 0.3, marginBottom: 8 }}>List layout</div>
+      <SegControl value={viewMode} onChange={onView} options={[
+        { v: 'card', l: 'Card' }, { v: 'table', l: 'Table' },
+      ]} />
+
+      <div style={{
+        marginTop: 22, padding: 12, background: COLORS.surfaceMuted, borderRadius: 10,
+        fontSize: 11, color: COLORS.ink3, lineHeight: 1.5,
+      }}>
+        <div style={{ fontWeight: 600, color: COLORS.ink2, marginBottom: 4 }}>Tip</div>
+        Tap the big <strong>+</strong> button on Reimbursement to start a claim flow. Use the Tweaks toggle in the toolbar to hide this panel.
+      </div>
+    </div>
+  );
+}
+
+// ---- Root App ----
+function App() {
+  const [role, setRole] = React.useState(() => localStorage.getItem('hr_role') || DEFAULTS.defaultRole);
+  const [lang, setLang] = React.useState(() => localStorage.getItem('hr_lang') || DEFAULTS.defaultLang);
+  const [viewMode, setViewMode] = React.useState(() => localStorage.getItem('hr_view') || DEFAULTS.defaultViewMode);
+  const [tweaksOpen, setTweaksOpen] = React.useState(false);
+
+  React.useEffect(() => { localStorage.setItem('hr_role', role); }, [role]);
+  React.useEffect(() => { localStorage.setItem('hr_lang', lang); }, [lang]);
+  React.useEffect(() => { localStorage.setItem('hr_view', viewMode); }, [viewMode]);
+
+  // Tweaks host protocol
+  React.useEffect(() => {
+    const handler = (e) => {
+      if (!e.data || !e.data.type) return;
+      if (e.data.type === '__activate_edit_mode') setTweaksOpen(true);
+      if (e.data.type === '__deactivate_edit_mode') setTweaksOpen(false);
+    };
+    window.addEventListener('message', handler);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', handler);
+  }, []);
+
+  const persist = (edits) => {
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits }, '*');
+  };
+
+  return (
+    <div style={{
+      minHeight: '100vh', width: '100%',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      gap: 28, padding: 32,
+      background: 'radial-gradient(ellipse at top, #F4F6F9 0%, #E8ECF2 100%)',
+    }}>
+      <RoleSwitcher
+        role={role} onRole={(v) => { setRole(v); persist({ defaultRole: v }); }}
+        lang={lang} onLang={(v) => { setLang(v); persist({ defaultLang: v }); }}
+        viewMode={viewMode} onView={(v) => { setViewMode(v); persist({ defaultViewMode: v }); }}
+      />
+      <PhoneApp
+        role={role} lang={lang} viewMode={viewMode}
+        onChangeRole={setRole} onChangeLang={setLang} onChangeView={setViewMode}
+      />
+      <TweaksPanel
+        open={tweaksOpen}
+        onClose={() => setTweaksOpen(false)}
+        role={role} lang={lang} viewMode={viewMode}
+        onRole={(v) => { setRole(v); persist({ defaultRole: v }); }}
+        onLang={(v) => { setLang(v); persist({ defaultLang: v }); }}
+        onView={(v) => { setViewMode(v); persist({ defaultViewMode: v }); }}
+      />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+date,account,debit,credit,memo
+2025-04-30,6000-Salary,10000000,,Salary 2025-04 - John Doe
+2025-04-30,2200-BPJS_HEALTH,,500000,bpjs_health - John Doe
+2025-04-30,2200-BPJS_WORK,,200000,bpjs_work - John Doe
+2025-04-30,2200-PENSION,,300000,pension - John Doe
+2025-04-30,2200-PPH21,,1000000,pph21 - John Doe
+2025-04-30,6100-BPJS_HEALTH_CO,500000,500000,Employer bpjs_health_co - John Doe
+2025-04-30,6100-BPJS_WORK_CO,400000,400000,Employer bpjs_work_co - John Doe
+2025-04-30,6100-BPJS_PENSION_CO,300000,300000,Employer bpjs_pension_co - John Doe
+2025-04-30,6100-BPJS_JKK,100000,100000,Employer bpjs_jkk - John Doe
+2025-04-30,6100-BPJS_JKM,50000,50000,Employer bpjs_jkm - John Doe

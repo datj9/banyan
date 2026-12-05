@@ -1,0 +1,167 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap');
+@import "tailwindcss";
+
+/*
+ * ─── Design Token Contract ──────────────────────────────────────────────────
+ *
+ * Single source of truth for hr-portal web colors, typography, radii.
+ * Every screen utility should route through these tokens. Raw Tailwind
+ * palettes (`slate-*`, `emerald-*`, `red-*`, `amber-*`, `blue-*`, `cyan-*`,
+ * `purple-*`, `orange-*`) are NOT to be used in screens or components.
+ *
+ * Migration mapping (Phase 1):
+ *
+ *   slate-*       → neutral-*          (brand-tinted neutral scale)
+ *   emerald-*     → green-*            (brand green)
+ *   red-*         → danger / danger-*  (semantic)
+ *   amber-* (raw) → amber / amber-*    (semantic; raw Tailwind amber not allowed)
+ *   blue-*        → info / info-*      (informational only)
+ *   cyan-*        → info / info-*      (collapse cyan into info; or remove)
+ *   purple-*      → eliminate          (no brand purple)
+ *   orange-*      → eliminate or amber (no brand orange)
+ *
+ * Contrast notes preserved from original audit. Do not change documented
+ * shades without re-checking WCAG ratios.
+ * ────────────────────────────────────────────────────────────────────────────
+ */
+
+@theme {
+  /* Font */
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* ─── Brand green scale ─────────────────────────────────────────────── */
+  --color-green-50:  #F0FAF5;
+  --color-green-100: #C8EAD9;
+  --color-green-200: #A5DCC0;  /* soft tinted surface */
+  --color-green-300: #82CDA8;  /* decoration only */
+  --color-green-400: #5DCAA5;  /* decoration only — never use as text */
+  --color-green-500: #3DB88A;  /* decoration only — never use as text */
+  --color-green-600: #157866;  /* action text/icons — 5.37:1 on white ✓ */
+  --color-green-700: #0F6E56;  /* primary / navbar / CTA — 6.20:1 on white ✓ */
+  --color-green-800: #085041;  /* headings on tinted surfaces */
+  --color-green-900: #0D3D2E;  /* dark text on green backgrounds */
+
+  /* ─── Neutral scale (warm-tinted, replaces slate-*) ─────────────────── */
+  --color-neutral-50:  #FAFAF8;  /* page background */
+  --color-neutral-100: #F0F0ED;  /* subtle surface */
+  --color-neutral-200: #DDDDDA;  /* dividers, soft borders */
+  --color-neutral-300: #C4C4C4;  /* borders, disabled */
+  --color-neutral-400: #969694;  /* placeholder, muted icon */
+  --color-neutral-500: #696969;  /* labels/captions — 5.15:1 on green-50 ✓ */
+  --color-neutral-600: #5A5A5A;  /* secondary text */
+  --color-neutral-700: #4A4A4A;  /* body text — 8.86:1 on white ✓ */
+  --color-neutral-800: #2F2F2F;  /* strong text */
+  --color-neutral-900: #1C1C1C;  /* primary text — 17.04:1 on white ✓ */
+
+  /* ─── Semantic — success (uses brand green) ─────────────────────────── */
+  --color-success:        #157866;  /* same as green-600 — success text */
+  --color-success-bg:     #F0FAF5;  /* same as green-50 — success surface */
+  --color-success-border: #C8EAD9;  /* same as green-100 — success border */
+
+  /* ─── Semantic — warning (amber) ────────────────────────────────────── */
+  --color-amber:          #9A6510;  /* warning text — 4.55:1 on amber-bg ✓ */
+  --color-amber-bg:       #FFF4E5;
+  --color-amber-border:   #F5D8A8;  /* soft warning border */
+  --color-amber-strong:   #7A4F08;  /* deeper warning text on white */
+
+  /* ─── Semantic — danger ─────────────────────────────────────────────── */
+  --color-danger:         #D12B2B;  /* error text — 4.64:1 on danger-bg ✓ */
+  --color-danger-bg:      #FFF0F0;
+  --color-danger-border:  #F5C2C2;  /* soft danger border */
+  --color-danger-strong:  #A21B1B;  /* deeper danger text on white */
+
+  /* ─── Semantic — info ───────────────────────────────────────────────── */
+  --color-info:           #1A6DB5;  /* info/link text — 4.85:1 on info-bg ✓ */
+  --color-info-bg:        #EBF4FF;
+  --color-info-border:    #BFDBF5;  /* soft info border */
+  --color-info-strong:    #11538C;  /* deeper info text on white */
+
+  /* ─── Border radius ─────────────────────────────────────────────────── */
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --radius-pill: 9999px;
+}
+
+/* ─── CSS custom properties (for use in component CSS / inline styles) ───── */
+:root {
+  /* Greens */
+  --g50:  #F0FAF5;
+  --g100: #C8EAD9;
+  --g200: #A5DCC0;
+  --g300: #82CDA8;
+  --g400: #5DCAA5;
+  --g500: #3DB88A;
+  --g600: #157866;
+  --g700: #0F6E56;
+  --g800: #085041;
+  --g900: #0D3D2E;
+
+  /* Neutrals */
+  --n50:  #FAFAF8;
+  --n100: #F0F0ED;
+  --n200: #DDDDDA;
+  --n300: #C4C4C4;
+  --n400: #969694;
+  --n500: #696969;
+  --n600: #5A5A5A;
+  --n700: #4A4A4A;
+  --n800: #2F2F2F;
+  --n900: #1C1C1C;
+
+  /* Semantic */
+  --success:       #157866;
+  --successbg:     #F0FAF5;
+  --successborder: #C8EAD9;
+
+  --amber:         #9A6510;
+  --amberbg:       #FFF4E5;
+  --amberborder:   #F5D8A8;
+
+  --danger:        #D12B2B;
+  --dangerbg:      #FFF0F0;
+  --dangerborder:  #F5C2C2;
+
+  --info:          #1A6DB5;
+  --infobg:        #EBF4FF;
+  --infoborder:    #BFDBF5;
+
+  /* Legacy short aliases — keep until full sweep is done */
+  --red:    #D12B2B;
+  --redbg:  #FFF0F0;
+  --blue:   #1A6DB5;
+  --bluebg: #EBF4FF;
+
+  /* Typography */
+  --font: 'DM Sans', system-ui, sans-serif;
+  --fs-xs:   12px;
+  --fs-sm:   13px;
+  --fs-base: 14px;
+  --fs-md:   15px;
+  --fs-lg:   17px;
+  --fs-xl:   22px;
+  --fs-2xl:  28px;
+
+  /* Spacing */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+}
+
+/* ─── Base styles ────────────────────────────────────────────────────────── */
+/* Keep html at browser default (16px) so Tailwind rem utilities stay correct */
+html {
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font);
+  font-size: var(--fs-base); /* 14px — px so it doesn't scale rem */
+  color: var(--n700);
+  background: var(--n50);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}

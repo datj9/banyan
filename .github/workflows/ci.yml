@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    # apps/api integration coverage instantiates BullMQ queues at module load,
+    # which opens a Redis connection on construction. Without a reachable
+    # Redis the `Coverage (unit + integration, blocking)` step fails with
+    # ECONNREFUSED on 127.0.0.1:6379. Provide a lightweight Redis 7 service so
+    # the default `redisConnection()` resolution (host=localhost, port=6379)
+    # succeeds.
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
+        run: pnpm test
+
+      # Week-3 ratchet (.devkit/test-strategy.md §10): apps/api now runs
+      # combined unit+integration coverage via vitest.coverage.config.ts and
+      # enforces a ratchet threshold (~45% lines floor). Step is BLOCKING.
+      # Testcontainers spins up Postgres in Docker — ubuntu-latest ships with
+      # the daemon. apps/web continues to run unit-only coverage.
+      - name: Coverage (unit + integration, blocking)
+        run: pnpm -r test:coverage
+
+      # Convenience artifact only — the blocking gate is the step above, which
+      # fails the job on its own. So this must never red an otherwise-green PR:
+      # `continue-on-error` keeps a storage-quota blip from doing that.
+      #
+      # Upload lcov.info rather than the whole coverage/ tree: the HTML report is
+      # ~914 files per run and, at 90-day default retention, it exhausted the
+      # account's artifact storage quota and broke CI on every open PR.
+      - name: Upload coverage reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: coverage-reports
+          path: apps/*/coverage/lcov.info
+          retention-days: 7

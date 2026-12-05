@@ -1,0 +1,524 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1776508979766,
+      "tag": "0000_init",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1776511669651,
+      "tag": "0001_refresh_tokens",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1776515258520,
+      "tag": "0002_receipt_files",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1776725506579,
+      "tag": "0003_workflows_and_grades",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1776945600000,
+      "tag": "0004_claim_categories",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1776948000000,
+      "tag": "0005_claim_currency",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1776949000000,
+      "tag": "0006_per_diem_rates",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1776950000000,
+      "tag": "0007_employee_salary_currency",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1777150000000,
+      "tag": "0008_workflow_engine_upgrade",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1777340000000,
+      "tag": "0009_payroll_module",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1777350000000,
+      "tag": "0010_payroll_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1777400000000,
+      "tag": "0011_employee_manager_fk",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1777500000000,
+      "tag": "0012_interview_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1777600000000,
+      "tag": "0013_ai_receipts_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1777700000000,
+      "tag": "0014_employee_phone",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1777800000000,
+      "tag": "0015_leave_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1777900000000,
+      "tag": "0016_payroll_run_dates",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1778000000000,
+      "tag": "0017_payroll_run_overrides",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1778100000000,
+      "tag": "0018_employee_title",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1778200000000,
+      "tag": "0019_user_feedback",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1778300000000,
+      "tag": "0020_upgrade_plans",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1778400000000,
+      "tag": "0021_leave_audit_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1778500000000,
+      "tag": "0022_leave_policy_country",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1778600000000,
+      "tag": "0023_employee_leave_overrides",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1778610000000,
+      "tag": "0024_google_calendar_sync",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1778620000000,
+      "tag": "0025_job_openings",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1778630000000,
+      "tag": "0026_reimbursement_status_flow",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1778700000000,
+      "tag": "0027_leave_day_portion",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1778800000000,
+      "tag": "0028_role_route_permissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1778900000000,
+      "tag": "0029_link_users_to_employees",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1779000000000,
+      "tag": "0030_leave_start_end_portions",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1779100000000,
+      "tag": "0031_public_holidays",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1779200000000,
+      "tag": "0032_leave_attachments",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1779100000000,
+      "tag": "0033_exchange_rates",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1779300000000,
+      "tag": "0034_exchange_rates_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1779400000000,
+      "tag": "0035_recruitment_lifecycle_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1779500000000,
+      "tag": "0036_leave_balance_soft_delete",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1779600000000,
+      "tag": "0037_travel_expense_lines",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1779700000000,
+      "tag": "0038_travel_expense_lines_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1779800000000,
+      "tag": "0039_travel_expense_audit_actor_user_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1779900000000,
+      "tag": "0040_round_type_templates",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1780000000000,
+      "tag": "0041_recruitment_lifecycle_rounds",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1780100000000,
+      "tag": "0042_offers",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1780200000000,
+      "tag": "0043_become_employee",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1780300000000,
+      "tag": "0044_recruitment_action_permissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1780400000000,
+      "tag": "0045_user_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1780500000000,
+      "tag": "0046_employees_country_default",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1780600000000,
+      "tag": "0047_cashout_amounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1780700000000,
+      "tag": "0048_employee_default_cashout_currency",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1780800000000,
+      "tag": "0049_employee_date_format",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1780900000000,
+      "tag": "0050_travel_breakdown_items",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1781000000000,
+      "tag": "0051_rename_cashout_to_payout",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1781100000000,
+      "tag": "0052_reimbursement_workflow_amount",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1781200000000,
+      "tag": "0053_reimbursement_amount_numeric_and_travel_fx",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1781800000000,
+      "tag": "0054_llm_usage_monthly",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1781900000000,
+      "tag": "0055_outbound_request_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1782000000000,
+      "tag": "0056_calendar_sync_employee_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1782100000000,
+      "tag": "0057_calendar_sync_guests",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1782200000000,
+      "tag": "0058_totp_users",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1782300000000,
+      "tag": "0059_employee_documents",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1782400000000,
+      "tag": "0060_organization_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1782500000000,
+      "tag": "0061_employee_extended_profile",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1782600000000,
+      "tag": "0062_google_oauth",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1782600100000,
+      "tag": "0063_sensitive_access_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1782600200000,
+      "tag": "0064_encrypt_payslip_offer",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1782600400000,
+      "tag": "0065_encrypt_employee_pii",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1782600600000,
+      "tag": "0066_payslip_pdf_password",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1782600800000,
+      "tag": "0067_notification_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1782601000000,
+      "tag": "0068_payslip_password_key_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1782601200000,
+      "tag": "0069_email_recipient_filter",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1782601400000,
+      "tag": "0070_ai_budget_org_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1782601600000,
+      "tag": "0071_debrand_org_default",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1782601800000,
+      "tag": "0072_llm_provider_config",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1789603697013,
+      "tag": "0073_country_payroll_attributes",
+      "breakpoints": true
+    }
+  ]
+}

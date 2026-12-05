@@ -1,0 +1,3 @@
+employee_code,employee_name,bank_name,bank_account,currency,amount,memo
+EMP001,Budi Santoso,BCA,123456789,IDR,5000000,Salary 2025-04
+EMP002,Nguyen Van A,VCB,987654321,VND,8000000,Salary 2025-04

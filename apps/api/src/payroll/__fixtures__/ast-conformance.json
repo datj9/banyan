@@ -1,0 +1,479 @@
+{
+  "_header": [
+    "APPEND-ONLY. Editing an existing entry is a semantics change to a shipped op and is",
+    "forbidden — it would invalidate every persisted payslip_lines.formula_snapshot written",
+    "under the old behaviour. New behaviour gets a new op.",
+    "",
+    "Each entry is { name, ast, context, expected }. `context` is a partial PayrollContext",
+    "encoded as plain JSON (Maps as objects); `computed` seeds the var()-lookup map used by",
+    "evaluate()'s third argument. `expected` is a number, or the string \"Infinity\" for a",
+    "division-by-zero result (JSON has no Infinity literal) — the test parses that string",
+    "back to Number.POSITIVE_INFINITY. Add new entries at the end; never edit an existing one."
+  ],
+  "entries": [
+    {
+      "name": "const: returns its literal value",
+      "ast": { "op": "const", "value": 42 },
+      "context": {},
+      "expected": 42
+    },
+    {
+      "name": "var: resolves from the computed map",
+      "ast": { "op": "var", "name": "x" },
+      "context": { "computed": { "x": 5 } },
+      "expected": 5
+    },
+    {
+      "name": "employee_field base_salary: numeric field read directly",
+      "ast": { "op": "employee_field", "name": "base_salary" },
+      "context": { "employee": { "baseSalary": 8000000 } },
+      "expected": 8000000
+    },
+    {
+      "name": "employee_field dependents: numeric field read directly",
+      "ast": { "op": "employee_field", "name": "dependents" },
+      "context": { "employee": { "dependents": 2 } },
+      "expected": 2
+    },
+    {
+      "name": "employee_field ptkp_table_index: derived numeric field",
+      "ast": { "op": "employee_field", "name": "ptkp_table_index" },
+      "context": { "employee": { "ptkpTableIndex": 1 } },
+      "expected": 1
+    },
+    {
+      "name": "employee_field region_index: derived numeric field",
+      "ast": { "op": "employee_field", "name": "region_index" },
+      "context": { "employee": { "regionIndex": 2 } },
+      "expected": 2
+    },
+    {
+      "name": "employee_field ptkp_status: string-typed field returns literal 0",
+      "ast": { "op": "employee_field", "name": "ptkp_status" },
+      "context": {},
+      "expected": 0
+    },
+    {
+      "name": "employee_field region_code: string-typed field returns literal 0",
+      "ast": { "op": "employee_field", "name": "region_code" },
+      "context": {},
+      "expected": 0
+    },
+    {
+      "name": "employee_field country_code: string-typed field returns literal 0",
+      "ast": { "op": "employee_field", "name": "country_code" },
+      "context": {},
+      "expected": 0
+    },
+    {
+      "name": "constant: resolves from the country's constants map",
+      "ast": { "op": "constant", "key": "rate" },
+      "context": { "constants": { "rate": 0.05 } },
+      "expected": 0.05
+    },
+    {
+      "name": "add",
+      "ast": {
+        "op": "add",
+        "args": [
+          { "op": "const", "value": 2 },
+          { "op": "const", "value": 3 }
+        ]
+      },
+      "context": {},
+      "expected": 5
+    },
+    {
+      "name": "subtract",
+      "ast": {
+        "op": "subtract",
+        "args": [
+          { "op": "const", "value": 10 },
+          { "op": "const", "value": 4 }
+        ]
+      },
+      "context": {},
+      "expected": 6
+    },
+    {
+      "name": "multiply",
+      "ast": {
+        "op": "multiply",
+        "args": [
+          { "op": "const", "value": 3 },
+          { "op": "const", "value": 4 }
+        ]
+      },
+      "context": {},
+      "expected": 12
+    },
+    {
+      "name": "divide",
+      "ast": {
+        "op": "divide",
+        "args": [
+          { "op": "const", "value": 10 },
+          { "op": "const", "value": 4 }
+        ]
+      },
+      "context": {},
+      "expected": 2.5
+    },
+    {
+      "name": "divide: by zero returns Infinity, not a throw",
+      "ast": {
+        "op": "divide",
+        "args": [
+          { "op": "const", "value": 5 },
+          { "op": "const", "value": 0 }
+        ]
+      },
+      "context": {},
+      "expected": "Infinity"
+    },
+    {
+      "name": "min",
+      "ast": {
+        "op": "min",
+        "args": [
+          { "op": "const", "value": 3 },
+          { "op": "const", "value": 1 },
+          { "op": "const", "value": 2 }
+        ]
+      },
+      "context": {},
+      "expected": 1
+    },
+    {
+      "name": "max",
+      "ast": {
+        "op": "max",
+        "args": [
+          { "op": "const", "value": 3 },
+          { "op": "const", "value": 1 },
+          { "op": "const", "value": 2 }
+        ]
+      },
+      "context": {},
+      "expected": 3
+    },
+    {
+      "name": "sum",
+      "ast": {
+        "op": "sum",
+        "args": [
+          { "op": "const", "value": 1 },
+          { "op": "const", "value": 2 },
+          { "op": "const", "value": 3 },
+          { "op": "const", "value": 4 }
+        ]
+      },
+      "context": {},
+      "expected": 10
+    },
+    {
+      "name": "gt: true",
+      "ast": {
+        "op": "gt",
+        "args": [
+          { "op": "const", "value": 5 },
+          { "op": "const", "value": 3 }
+        ]
+      },
+      "context": {},
+      "expected": 1
+    },
+    {
+      "name": "gt: false",
+      "ast": {
+        "op": "gt",
+        "args": [
+          { "op": "const", "value": 3 },
+          { "op": "const", "value": 5 }
+        ]
+      },
+      "context": {},
+      "expected": 0
+    },
+    {
+      "name": "gte: equal values are true",
+      "ast": {
+        "op": "gte",
+        "args": [
+          { "op": "const", "value": 5 },
+          { "op": "const", "value": 5 }
+        ]
+      },
+      "context": {},
+      "expected": 1
+    },
+    {
+      "name": "lt: true",
+      "ast": {
+        "op": "lt",
+        "args": [
+          { "op": "const", "value": 3 },
+          { "op": "const", "value": 5 }
+        ]
+      },
+      "context": {},
+      "expected": 1
+    },
+    {
+      "name": "lte: equal values are true",
+      "ast": {
+        "op": "lte",
+        "args": [
+          { "op": "const", "value": 5 },
+          { "op": "const", "value": 5 }
+        ]
+      },
+      "context": {},
+      "expected": 1
+    },
+    {
+      "name": "eq: true",
+      "ast": {
+        "op": "eq",
+        "args": [
+          { "op": "const", "value": 5 },
+          { "op": "const", "value": 5 }
+        ]
+      },
+      "context": {},
+      "expected": 1
+    },
+    {
+      "name": "eq: false",
+      "ast": {
+        "op": "eq",
+        "args": [
+          { "op": "const", "value": 5 },
+          { "op": "const", "value": 6 }
+        ]
+      },
+      "context": {},
+      "expected": 0
+    },
+    {
+      "name": "if: truthy condition takes the then branch",
+      "ast": {
+        "op": "if",
+        "cond": { "op": "const", "value": 1 },
+        "then": { "op": "const", "value": 100 },
+        "else": { "op": "const", "value": 200 }
+      },
+      "context": {},
+      "expected": 100
+    },
+    {
+      "name": "if: zero condition takes the else branch",
+      "ast": {
+        "op": "if",
+        "cond": { "op": "const", "value": 0 },
+        "then": { "op": "const", "value": 100 },
+        "else": { "op": "const", "value": 200 }
+      },
+      "context": {},
+      "expected": 200
+    },
+    {
+      "name": "bracket_lookup_marginal: value exactly on a threshold falls outside that bracket",
+      "ast": {
+        "op": "bracket_lookup_marginal",
+        "value": { "op": "const", "value": 100 },
+        "table": "marg_conformance"
+      },
+      "context": {
+        "brackets": {
+          "marg_conformance": {
+            "code": "marg_conformance",
+            "countryCode": "XX",
+            "kind": "marginal",
+            "effectiveFrom": "2024-01-01",
+            "rows": [
+              { "threshold": 0, "rate": 0.05 },
+              { "threshold": 100, "rate": 0.15 },
+              { "threshold": 200, "rate": 0.25 }
+            ]
+          }
+        }
+      },
+      "expected": 5
+    },
+    {
+      "name": "bracket_lookup_marginal: value spanning two brackets",
+      "ast": {
+        "op": "bracket_lookup_marginal",
+        "value": { "op": "const", "value": 150 },
+        "table": "marg_conformance"
+      },
+      "context": {
+        "brackets": {
+          "marg_conformance": {
+            "code": "marg_conformance",
+            "countryCode": "XX",
+            "kind": "marginal",
+            "effectiveFrom": "2024-01-01",
+            "rows": [
+              { "threshold": 0, "rate": 0.05 },
+              { "threshold": 100, "rate": 0.15 },
+              { "threshold": 200, "rate": 0.25 }
+            ]
+          }
+        }
+      },
+      "expected": 12.5
+    },
+    {
+      "name": "rate_lookup_flat: value below the first threshold resolves rate 0",
+      "ast": {
+        "op": "rate_lookup_flat",
+        "value": { "op": "const", "value": 50 },
+        "table": "flat_conformance"
+      },
+      "context": {
+        "brackets": {
+          "flat_conformance": {
+            "code": "flat_conformance",
+            "countryCode": "XX",
+            "kind": "flat",
+            "effectiveFrom": "2024-01-01",
+            "rows": [
+              { "threshold": 100, "rate": 0.1 },
+              { "threshold": 200, "rate": 0.2 }
+            ]
+          }
+        }
+      },
+      "expected": 0
+    },
+    {
+      "name": "rate_lookup_flat: value picks the highest threshold at or below it",
+      "ast": {
+        "op": "rate_lookup_flat",
+        "value": { "op": "const", "value": 150 },
+        "table": "flat_conformance_2"
+      },
+      "context": {
+        "brackets": {
+          "flat_conformance_2": {
+            "code": "flat_conformance_2",
+            "countryCode": "XX",
+            "kind": "flat",
+            "effectiveFrom": "2024-01-01",
+            "rows": [
+              { "threshold": 0, "rate": 0 },
+              { "threshold": 100, "rate": 0.1 },
+              { "threshold": 200, "rate": 0.2 }
+            ]
+          }
+        }
+      },
+      "expected": 15
+    },
+    {
+      "name": "attr_num: resolves from numericAttributes",
+      "ast": { "op": "attr_num", "key": "bonus_multiplier" },
+      "context": { "numericAttributes": { "bonus_multiplier": 1.5 } },
+      "expected": 1.5
+    },
+    {
+      "name": "match: first case hit",
+      "ast": {
+        "op": "match",
+        "on": { "attr": "tax_class" },
+        "cases": [
+          { "when": "A", "then": { "op": "const", "value": 10 } },
+          { "when": "B", "then": { "op": "const", "value": 20 } }
+        ],
+        "default": { "op": "const", "value": 0 }
+      },
+      "context": { "attributes": { "tax_class": "A" } },
+      "expected": 10
+    },
+    {
+      "name": "match: later case hit",
+      "ast": {
+        "op": "match",
+        "on": { "attr": "tax_class" },
+        "cases": [
+          { "when": "A", "then": { "op": "const", "value": 10 } },
+          { "when": "B", "then": { "op": "const", "value": 20 } }
+        ],
+        "default": { "op": "const", "value": 0 }
+      },
+      "context": { "attributes": { "tax_class": "B" } },
+      "expected": 20
+    },
+    {
+      "name": "match: no case matches, falls through to default",
+      "ast": {
+        "op": "match",
+        "on": { "attr": "tax_class" },
+        "cases": [
+          { "when": "A", "then": { "op": "const", "value": 10 } },
+          { "when": "B", "then": { "op": "const", "value": 20 } }
+        ],
+        "default": { "op": "const", "value": 0 }
+      },
+      "context": { "attributes": { "tax_class": "Z" } },
+      "expected": 0
+    },
+    {
+      "name": "round: half_up at an exact .5 rounds away from zero (diverges from Math.round)",
+      "ast": {
+        "op": "round",
+        "value": { "op": "const", "value": 1234.565 },
+        "mode": "half_up",
+        "precision": 2
+      },
+      "context": {},
+      "expected": 1234.57
+    },
+    {
+      "name": "round: half_even at an exact .5 rounds down to the nearest even integer",
+      "ast": {
+        "op": "round",
+        "value": { "op": "const", "value": 2.5 },
+        "mode": "half_even",
+        "precision": 0
+      },
+      "context": {},
+      "expected": 2
+    },
+    {
+      "name": "round: half_even at an exact .5 rounds up to the nearest even integer",
+      "ast": {
+        "op": "round",
+        "value": { "op": "const", "value": 3.5 },
+        "mode": "half_even",
+        "precision": 0
+      },
+      "context": {},
+      "expected": 4
+    },
+    {
+      "name": "round: floor truncates toward negative infinity",
+      "ast": {
+        "op": "round",
+        "value": { "op": "const", "value": 2.7 },
+        "mode": "floor",
+        "precision": 0
+      },
+      "context": {},
+      "expected": 2
+    },
+    {
+      "name": "round: ceil truncates toward positive infinity",
+      "ast": {
+        "op": "round",
+        "value": { "op": "const", "value": 2.1 },
+        "mode": "ceil",
+        "precision": 0
+      },
+      "context": {},
+      "expected": 3
+    }
+  ]
+}

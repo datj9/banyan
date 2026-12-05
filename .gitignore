@@ -1,0 +1,29 @@
+node_modules
+dist
+build
+.turbo
+.env
+.env.local
+*.log
+.DS_Store
+coverage
+.vite
+.minio-data
+.postgres-data
+.redis-data
+*.tsbuildinfo
+
+.claude
+
+docs/superpowers/
+.superpowers/
+.worktrees/
+
+# Playwright
+playwright-report/
+test-results/
+apps/web/e2e/.auth/*.json
+
+# local agent workspace
+.devkit/
+.claire/
