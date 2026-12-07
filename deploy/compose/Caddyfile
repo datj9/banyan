@@ -1,0 +1,29 @@
+{$DOMAIN} {
+	encode zstd gzip
+
+	# API straight to Nest: no proxy buffering, so SSE streams and 180 s LLM calls work.
+	@api path /api/* /docs /docs/*
+	handle @api {
+		reverse_proxy api:3000 {
+			flush_interval -1
+			transport http {
+				read_timeout 200s
+			}
+		}
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+
+	request_body {
+		max_size 25MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}

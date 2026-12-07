@@ -1,0 +1,141 @@
+# Banyan monolith: postgres, redis, migrate, api (all roles in one process), web.
+# Run from this directory: docker compose up -d
+# Add compose.demo.yml for HTTPS, backups and a mail catcher on a public VPS.
+name: banyan
+
+x-database-url: &database-url postgresql://${POSTGRES_USER:-banyan}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-banyan}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=50"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-banyan}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-banyan}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-banyan} -d ${POSTGRES_DB:-banyan}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  migrate:
+    image: ${BANYAN_MIGRATE_IMAGE:-banyan-migrate:local}
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+      target: migrate-runner
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: *database-url
+    command: ["pnpm", "db:migrate"]
+    restart: "no"
+
+  api:
+    image: ${BANYAN_API_IMAGE:-banyan-api:local}
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: production
+      API_PORT: 3000
+      DATABASE_URL: *database-url
+      REDIS_URL: redis://redis:6379
+      WEB_ORIGIN: ${PUBLIC_URL:-http://localhost:8080}
+      NEXT_PUBLIC_APP_URL: ${PUBLIC_URL:-http://localhost:8080}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET in .env}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET in .env}
+      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
+      JWT_REFRESH_TTL: ${JWT_REFRESH_TTL:-7d}
+      CRYPTO_PROVIDER_KIND: local
+      SALARY_MASTER_KEY_BASE64: ${SALARY_MASTER_KEY_BASE64:?set SALARY_MASTER_KEY_BASE64 in .env}
+      S3_ENDPOINT: ${S3_ENDPOINT:?set S3_ENDPOINT in .env}
+      S3_REGION: ${S3_REGION:-auto}
+      S3_BUCKET: ${S3_BUCKET:-banyan}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-}
+      MAIL_FROM: ${MAIL_FROM:-Banyan <hr@example.com>}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      ENABLE_CRON: ${ENABLE_CRON:-true}
+      CRON_SECRET: ${CRON_SECRET:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_FAST_MODEL: ${LLM_FAST_MODEL:-}
+      LLM_BUDGET_USD_CENTS_PER_USER_MONTH: ${LLM_BUDGET_USD_CENTS_PER_USER_MONTH:-}
+      OPENEXCHANGERATES_APP_ID: ${OPENEXCHANGERATES_APP_ID:-}
+      RECRUITMENT_LIFECYCLE_V2: ${RECRUITMENT_LIFECYCLE_V2:-false}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  web:
+    image: ${BANYAN_WEB_IMAGE:-banyan-web:local}
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_RECRUITMENT_LIFECYCLE_V2: ${RECRUITMENT_LIFECYCLE_V2:-false}
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+
+  # One-shot: creates the first admin and reference data. Safe to re-run.
+  #   docker compose --profile seed run --rm seed
+  seed:
+    profiles: ["seed"]
+    image: ${BANYAN_SEED_IMAGE:-banyan-seed:local}
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+      target: build
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    working_dir: /workspace/apps/api
+    environment:
+      DATABASE_URL: *database-url
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@example.com}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:?set BOOTSTRAP_ADMIN_PASSWORD in .env}
+    command: ["pnpm", "db:seed"]
+    restart: "no"
+
+volumes:
+  postgres-data:
+  redis-data:
