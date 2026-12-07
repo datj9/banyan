@@ -59,6 +59,18 @@ Backups run daily at `BACKUP_HOUR_UTC` (default 02:00 UTC). The last `BACKUP_KEE
 - Leave email on Mailpit so demo users never receive real messages.
 - Open only ports 22, 80 and 443 in the VPS firewall.
 
+## Prebuilt images instead of building on the server
+
+Each release tag (`v1.2.3`) publishes multi-arch images to GHCR through `.github/workflows/release.yml`. Set these in `.env` and skip the build:
+
+```
+BANYAN_API_IMAGE=ghcr.io/<owner>/banyan-api:1.2.3
+BANYAN_WEB_IMAGE=ghcr.io/<owner>/banyan-web:1.2.3
+BANYAN_BACKUP_IMAGE=ghcr.io/<owner>/banyan-backup:1.2.3
+```
+
+Then `dc pull && dc up -d`. The api image also runs migrations (`node dist/db/migrate.js`) and the seed (`node dist/seed.js`).
+
 ## Without the demo extras
 
 `docker compose up -d --build` runs the app on `http://127.0.0.1:8080`. Put your own reverse proxy in front and route `/api/*` straight to the `api` service if you need SSE streams longer than 60 s.

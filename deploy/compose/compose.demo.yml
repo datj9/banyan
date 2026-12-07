@@ -29,6 +29,7 @@ services:
       MP_MAX_MESSAGES: 2000
 
   pg-backup:
+    image: ${BANYAN_BACKUP_IMAGE:-banyan-backup:local}
     build: ./backup
     restart: unless-stopped
     depends_on:

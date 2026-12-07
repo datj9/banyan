@@ -35,17 +35,16 @@ services:
       retries: 5
 
   migrate:
-    image: ${BANYAN_MIGRATE_IMAGE:-banyan-migrate:local}
+    image: ${BANYAN_API_IMAGE:-banyan-api:local}
     build:
       context: ../..
       dockerfile: apps/api/Dockerfile
-      target: migrate-runner
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       DATABASE_URL: *database-url
-    command: ["pnpm", "db:migrate"]
+    command: ["node", "dist/db/migrate.js"]
     restart: "no"
 
   api:
@@ -120,20 +119,18 @@ services:
   #   docker compose --profile seed run --rm seed
   seed:
     profiles: ["seed"]
-    image: ${BANYAN_SEED_IMAGE:-banyan-seed:local}
+    image: ${BANYAN_API_IMAGE:-banyan-api:local}
     build:
       context: ../..
       dockerfile: apps/api/Dockerfile
-      target: build
     depends_on:
       migrate:
         condition: service_completed_successfully
-    working_dir: /workspace/apps/api
     environment:
       DATABASE_URL: *database-url
       BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@example.com}
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:?set BOOTSTRAP_ADMIN_PASSWORD in .env}
-    command: ["pnpm", "db:seed"]
+    command: ["node", "dist/seed.js"]
     restart: "no"
 
 volumes:
