@@ -10,6 +10,7 @@ node_modules
 # ── build outputs (rebuilt inside Docker) ────────────────────────────────────
 **/dist
 **/build
+**/*.tsbuildinfo
 
 # ── test / coverage ──────────────────────────────────────────────────────────
 **/coverage
